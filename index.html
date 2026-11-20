@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>행사 도구함</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;font-family:"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1b1a2e;
+background:radial-gradient(900px 520px at 8% -8%,#e3d9ff 0,transparent 62%),radial-gradient(800px 520px at 100% 0,#ffd9ec 0,transparent 58%),radial-gradient(800px 560px at 50% 105%,#d6ebff 0,transparent 62%),#f7f5ff}
+.w{width:min(640px,92vw);padding:30px 0 60px;text-align:center}
+.tag{display:inline-block;background:#fff;border:1px solid #e6e3f5;color:#6d4aff;font-weight:700;font-size:13px;padding:6px 15px;border-radius:99px;box-shadow:0 6px 18px #6d4aff1f}
+h1{font-size:clamp(32px,7vw,48px);font-weight:900;letter-spacing:-.035em;margin:16px 0 8px;background:linear-gradient(135deg,#6d4aff,#b44bff 55%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+p.l{color:#6e6c85;margin:0 0 18px}
+.acc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:22px;font-size:14px;color:#6e6c85}
+.acc button{font:inherit;font-weight:700;border:1.5px solid #cfc3ff;background:#fff;color:#6d4aff;border-radius:12px;padding:8px 16px;cursor:pointer}
+.acc button:hover{background:#f0ebff}
+a.menu{display:flex;align-items:center;gap:18px;text-align:left;background:#ffffffe6;border:2px solid transparent;border-radius:24px;padding:20px 22px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 14px 40px #6d4aff1a;transition:.2s}
+a.menu:hover{transform:translateY(-4px);border-color:#b9a6ff;box-shadow:0 20px 46px #6d4aff33}
+.i{flex:none;width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#6d4aff,#ff5fa2);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 10px 22px #8a4bff55}
+a.menu b{display:block;font-size:19px;font-weight:900}
+a.menu span{font-size:14px;color:#6e6c85}
+h2{font-size:19px;font-weight:900;text-align:left;margin:30px 0 4px}
+.sub{text-align:left;color:#6e6c85;font-size:13px;margin-bottom:10px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.f button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #e6e3f5;background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer}
+.f button.on{background:linear-gradient(135deg,#6d4aff,#b44bff);color:#fff;border-color:transparent}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;text-align:left}
+.it{background:#fff;border:1.5px solid #e6e3f5;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 18px #6d4aff10}
+.it .th{height:100px;border-radius:12px;background:repeating-conic-gradient(#f3f0ff 0 25%,#fbfaff 0 50%) 0 0/16px 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
+.it .th img{max-width:100%;max-height:100%}
+.it b{font-size:14px;word-break:break-all}
+.it small{color:#6e6c85;font-size:12px}
+.it .bt{display:flex;gap:6px;margin-top:4px}
+.it .bt a,.it .bt button{flex:1;text-align:center;font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #e6e3f5;background:#fff;border-radius:9px;padding:6px 2px;cursor:pointer;text-decoration:none;color:#1b1a2e}
+.it .bt a{background:linear-gradient(135deg,#6d4aff,#b44bff);color:#fff;border:none}
+.it .bt button:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d}
+.empty{color:#6e6c85;text-align:left;font-size:14px;padding:10px 0}
+</style></head>
+<body><div class="w"><span class="tag">✨ 설치 없이 · 브라우저에서 바로</span><h1>행사 도구함</h1><p class="l">리플렛·명함 인쇄 파일부터 행사장 도면까지, 한 곳에서 만들어요.</p>
+<div class="acc" id="acc"></div>
+<a class="menu" href="booklet.html"><div class="i">📖</div><div><b>2단 · 3단 리플렛</b><span>접지용 인쇄 PDF 만들기</span></div></a>
+<a class="menu" href="namecard.html"><div class="i">🪪</div><div><b>명함 양면 인쇄</b><span>A4 한 장에 가득 · PDF · 한글</span></div></a>
+<a class="menu" href="floorplan.html"><div class="i">🗺️</div><div><b>행사장 도면 메이커</b><span>방·부스·무대를 놓고 크기를 숫자로 맞추기</span></div></a>
+<div id="mine" style="display:none">
+  <h2>📁 내가 저장한 자료</h2><div class="sub">눌러서 열어 고치거나 삭제할 수 있어요. 어느 기기에서든 같은 아이디로 보여요.</div>
+  <div class="f" id="flt"></div><div class="items" id="items"></div>
+</div></div>
+<script>/* ===== 클라우드 저장 (Supabase RPC, ID/비밀번호 로그인) ===== */
+var Cloud=(function(){
+  var URL_='https://lfipctmzfjakhymumvhe.supabase.co',KEY_='sb_publishable_9wgvLTsnAqaa-HzRMAwJ1g_sm_iZeJO';
+  var LS='eventtools-session',verified=false;
+  function sess(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
+  function setSess(o){try{if(o)localStorage.setItem(LS,JSON.stringify(o));else localStorage.removeItem(LS)}catch(e){}verified=!!o}
+  function user(){var s=sess();return s?s.u:''}
+  var MSG={BADID:'아이디는 영문 소문자·숫자·_ 3~20자로 해주세요.',SHORTPW:'비밀번호는 6자 이상으로 해주세요.',EXISTS:'이미 있는 아이디예요. 다른 아이디로 가입하거나 로그인하세요.',NOUSER:'없는 아이디예요. 처음이면 [가입]을 눌러 주세요.',BADPW:'비밀번호가 맞지 않아요.',NOLOGIN:'로그인이 필요해요.'};
+  async function rpc(fn,args){
+    var r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY_,'Authorization':'Bearer '+KEY_,'Content-Type':'application/json'},body:JSON.stringify(args)});
+    var tx='';try{tx=await r.text()}catch(e){}
+    if(!r.ok){
+      var m='';try{m=JSON.parse(tx).message||''}catch(e){}
+      if(m==='NOLOGIN')setSess(null);
+      var e=new Error(MSG[m]||('서버 오류 '+r.status+' '+(m||tx.slice(0,100))));e.code=m;throw e;
+    }
+    return tx?JSON.parse(tx):null;
+  }
+  function tk(){var s=sess();if(!s){var e=new Error(MSG.NOLOGIN);e.code='NOLOGIN';throw e}return s.t}
+  async function login(u,p,create){
+    var t=await rpc('tool_login',{p_uid:u,p_pw:p,p_create:!!create});
+    setSess({u:u.trim().toLowerCase(),t:t});return t;
+  }
+  /* 로그인 되어 있으면 true, 아니면 입력창을 띄워 로그인. 취소하면 false */
+  async function ask(force){
+    if(!force&&sess()){
+      if(verified)return true;
+      try{var w=await rpc('tool_whoami',{p_ws:sess().t});if(w){verified=true;return true}}catch(e){}
+      setSess(null);
+    }
+    return new Promise(function(res){
+      var o=document.createElement('div');
+      o.style.cssText='position:fixed;inset:0;background:#1b1a2ecc;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+      var I='width:100%;font:inherit;padding:12px 14px;border:1.5px solid #e6e3f5;border-radius:12px;outline:none;margin-top:8px;box-sizing:border-box;color:#1b1a2e;background:#fff';
+      o.innerHTML='<div style="background:#fff;color:#1b1a2e;border-radius:22px;padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px #0006">'+
+        '<div style="font-size:20px;font-weight:800;margin-bottom:4px">👤 로그인</div>'+
+        '<div style="font-size:13.5px;color:#6e6c85;line-height:1.5;margin-bottom:6px">같은 아이디로 로그인하면 컴퓨터·핸드폰 어디서든 내 작업이 보여요. 처음이면 아이디와 비밀번호를 정하고 [가입]을 누르세요.</div>'+
+        '<input id="lg-u" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false" style="'+I+'">'+
+        '<input id="lg-p" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" style="'+I+'">'+
+        '<div id="lg-e" style="color:#e0561a;font-size:13px;min-height:20px;margin-top:6px"></div>'+
+        '<div style="display:flex;gap:8px;margin-top:4px"><button id="lg-no" style="font:inherit;font-weight:600;border:1.5px solid #e6e3f5;background:#fff;border-radius:12px;padding:11px 14px;cursor:pointer">닫기</button>'+
+        '<button id="lg-su" style="font:inherit;font-weight:600;border:1.5px solid #cfc3ff;background:#f0ebff;border-radius:12px;padding:11px 14px;cursor:pointer;flex:1">가입</button>'+
+        '<button id="lg-in" style="font:inherit;font-weight:800;border:none;background:linear-gradient(135deg,#6d4aff,#ff5fa2);color:#fff;border-radius:12px;padding:11px 14px;cursor:pointer;flex:1">로그인</button></div></div>';
+      document.body.appendChild(o);
+      var U=o.querySelector('#lg-u'),P=o.querySelector('#lg-p'),E=o.querySelector('#lg-e');U.focus();
+      function done(v){o.remove();res(v)}
+      async function go(create){
+        E.style.color='#6e6c85';E.textContent='확인 중…';
+        try{await login(U.value,P.value,create);done(true)}catch(e){E.style.color='#e0561a';E.textContent=e.message||String(e)}
+      }
+      o.querySelector('#lg-no').onclick=function(){done(false)};
+      o.querySelector('#lg-in').onclick=function(){go(false)};
+      o.querySelector('#lg-su').onclick=function(){go(true)};
+      P.onkeydown=function(e){if(e.key==='Enter')go(false)};
+    });
+  }
+  return {
+    user:user,ask:ask,
+    logout:function(){setSess(null)},
+    list:async function(kind){return await rpc('tool_list',{p_ws:tk(),p_kind:kind||null})||[]},
+    get:async function(id){var r=await rpc('tool_get',{p_ws:tk(),p_id:id});return r&&r[0]||null},
+    put:async function(o){return await rpc('tool_put',{p_ws:tk(),p_id:o.id,p_kind:o.kind,p_name:o.name||'',p_data:o.data||{},p_thumb:o.thumb||null})},
+    rename:async function(id,name){return await rpc('tool_rename',{p_ws:tk(),p_id:id,p_name:name})},
+    del:async function(id){return await rpc('tool_delete',{p_ws:tk(),p_id:id})},
+    filePut:async function(id,idx,b64){return await rpc('tool_file_put',{p_ws:tk(),p_id:id,p_idx:idx,p_b64:b64})},
+    fileGet:async function(id,idx){return await rpc('tool_file_get',{p_ws:tk(),p_id:id,p_idx:idx})},
+    fileTrim:async function(id,keep){return await rpc('tool_file_trim',{p_ws:tk(),p_id:id,p_keep:keep})}
+  };
+})();
+</script>
+<script>
+var KIND={leaflet3:{n:'3단 리플렛',p:'booklet.html',e:'📖'},leaflet2:{n:'2단 리플렛',p:'booklet.html',e:'📖'},card:{n:'명함',p:'namecard.html',e:'🪪'},floorplan:{n:'도면',p:'floorplan.html',e:'🗺️'}};
+var $=function(i){return document.getElementById(i)},filter='all',ALL=[];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function acc(){
+  var a=$('acc');
+  if(Cloud.user()){a.innerHTML='👤 <b>'+esc(Cloud.user())+'</b> 님 <button id="lo">로그아웃</button>';$('lo').onclick=function(){Cloud.logout();acc();$('mine').style.display='none'}}
+  else{a.innerHTML='로그인하면 저장한 자료를 어디서든 볼 수 있어요 <button id="li">👤 로그인 / 가입</button>';$('li').onclick=async function(){if(await Cloud.ask(true)){acc();load()}}}
+}
+function render(){
+  var f=$('flt');var tabs=[['all','전체'],['leaflet','리플렛'],['card','명함'],['floorplan','도면']];
+  f.innerHTML='';tabs.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=filter===t[0]?'on':'';b.onclick=function(){filter=t[0];render()};f.appendChild(b)});
+  var L=ALL.filter(function(x){return KIND[x.kind]&&(filter==='all'||(filter==='leaflet'?x.kind.indexOf('leaflet')===0:x.kind===filter))});
+  var box=$('items');box.innerHTML='';
+  if(!L.length){box.innerHTML='<div class="empty">저장된 자료가 없어요. 각 도구에서 만든 뒤 저장해 보세요.</div>';return}
+  L.forEach(function(x){
+    var k=KIND[x.kind],d=document.createElement('div');d.className='it';
+    var dt=new Date(x.updated_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+    d.innerHTML='<div class="th">'+(x.thumb?'<img alt="" src="'+x.thumb+'">':k.e)+'</div><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+k.n+' · '+dt+'</small><div class="bt"><a href="'+k.p+'?open='+encodeURIComponent(x.id)+'">열기·수정</a><button>삭제</button></div>';
+    d.querySelector('button').onclick=async function(){
+      if(!confirm('「'+(x.name||'이 자료')+'」을(를) 삭제할까요? 되돌릴 수 없어요.'))return;
+      try{await Cloud.del(x.id);load()}catch(e){alert('삭제하지 못했어요: '+(e&&e.message||e))}
+    };
+    box.appendChild(d);
+  });
+}
+async function load(){
+  if(!Cloud.user())return;
+  $('mine').style.display='block';$('items').innerHTML='<div class="empty">불러오는 중…</div>';
+  try{
+    if(!await Cloud.ask()){acc();$('mine').style.display='none';return}
+    ALL=await Cloud.list();render();
+  }catch(e){$('items').innerHTML='<div class="empty">불러오지 못했어요: '+esc(e&&e.message||e)+'</div>'}
+}
+acc();load();
+</script></body></html>

@@ -53,6 +53,12 @@ header .sp{flex:1}
 .aibox .vb{font:inherit;font-size:13px;border:1px solid #cfd9d3;background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
 .aibox .vb.go{background:#2f8f6b;color:#fff;border-color:#2f8f6b;font-weight:700;padding:10px 22px}
 .aibox .vb:disabled{opacity:.6;cursor:wait}
+.airefs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.airefs .th{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #cfd9d3}
+.airefs .th img{width:100%;height:100%;object-fit:cover;display:block}
+.airefs .th b{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#000a;color:#fff;font-size:12px;line-height:20px;text-align:center;cursor:pointer}
+.airefs .hint{font-size:12px;color:#6b7a72}
+
 #aires img{max-width:100%;border-radius:12px;margin-top:8px;box-shadow:0 6px 24px #0002}
 #vbody{flex:1;position:relative;min-height:0}
 #v3d{position:absolute;inset:0}
@@ -225,7 +231,9 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 <h3>✨ AI로 사진처럼 꾸미기</h3>
 <div class="aisub">지금 도면을 Gemini에 보내 인테리어 이미지로 바꿔요. 20~60초 걸리고, 하루 20장까지 만들 수 있어요. AI가 물건의 크기·위치를 조금 바꿀 수 있으니 <b>정확한 치수는 도면으로 확인</b>하세요.</div>
 <div class="airow"><div class="seg" id="aiseg"><button data-m="2d">2D 평면도</button><button data-m="3d" class="on">3D 도면</button></div></div>
+<div class="airefs" id="aisk"></div><input type="file" id="aiskin" accept="image/*" style="display:none">
 <input id="aiextra" maxlength="120" placeholder="추가 요청 (선택) 예: 밝은 우드톤 카페 분위기">
+<div class="airefs" id="airefs"><button class="vb" id="airefadd" type="button">📷 참고 사진 추가</button><span class="hint" id="airefhint">실제 매장·비슷한 분위기 사진 최대 3장 (선택)</span></div><input type="file" id="airefin" accept="image/*" multiple style="display:none">
 <div class="airow"><button class="vb go" id="aigo">✨ 만들기</button><span id="aist"></span></div>
 <div id="aires"></div></div></div>
 <div id="vhint">끌어서 돌리기 · 휠/두 손가락으로 확대 · Shift+끌기 또는 오른쪽 버튼으로 이동</div></div></div>
@@ -5648,6 +5656,54 @@ async function aiShotPng(){
     return await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.readAsDataURL(b)})}
   finally{h.remove()}
 }
+var aiRefs=[];
+function aiRefRender(){
+  var box=$('airefs'),h='';
+  aiRefs.forEach(function(r,i){h+='<div class="th"><img alt="참고 사진" src="data:image/jpeg;base64,'+r+'"><b data-i="'+i+'">×</b></div>'});
+  box.innerHTML=h+(aiRefs.length<3?'<button class="vb" id="airefadd" type="button">📷 참고 사진 추가</button>':'')+'<span class="hint">'+(aiRefs.length?aiRefs.length+'/3장 · 분위기·재질·색감만 참고해요':'실제 매장·비슷한 분위기 사진 최대 3장 (선택)')+'</span>';
+  box.querySelectorAll('b').forEach(function(b){b.onclick=function(){aiRefs.splice(+b.getAttribute('data-i'),1);aiRefRender()}});
+  var a=$('airefadd');if(a)a.onclick=function(){$('airefin').click()};
+}
+function aiRefShrink(file){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){var m=1024,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.82).split(',')[1])};
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('사진을 읽지 못했어요'))};
+    im.src=u;
+  });
+}
+$('airefin').onchange=async function(){
+  var fs=Array.prototype.slice.call(this.files||[]);this.value='';
+  for(var i=0;i<fs.length&&aiRefs.length<3;i++){
+    try{aiRefs.push(await aiRefShrink(fs[i]))}catch(e){toast(e.message)}
+  }
+  aiRefRender();
+};
+aiRefRender();
+var aiSketch=null;
+function aiSkRender(){
+  var b=$('aisk');
+  b.innerHTML=aiSketch
+    ?'<div class="th" style="width:84px;height:64px"><img alt="내 도면 사진" src="data:image/jpeg;base64,'+aiSketch+'"><b id="aiskx">×</b></div><span class="hint"><b>내 도면 사진으로 만드는 중</b> · 현재 도면 대신 이 사진을 AI가 해석해요</span>'
+    :'<button class="vb" id="aiskadd" type="button">✏️ 손으로 그린 도면 사진으로 만들기</button><span class="hint">종이에 그린 도면을 찍어 올리면 2D·3D로 만들어요 (선택)</span>';
+  var x=$('aiskx');if(x)x.onclick=function(){aiSketch=null;aiSkRender()};
+  var a=$('aiskadd');if(a)a.onclick=function(){$('aiskin').click()};
+}
+$('aiskin').onchange=async function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  try{
+    aiSketch=await new Promise(function(res,rej){
+      var u=URL.createObjectURL(f),im=new Image();
+      im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.85).split(',')[1])};
+      im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('사진을 읽지 못했어요'))};
+      im.src=u;
+    });
+  }catch(e){toast(e.message)}
+  aiSkRender();
+};
+aiSkRender();
 var AIERR={NOKEY:'AI 설정(Gemini 키)이 아직 안 되어 있어요. 관리자 설정이 필요해요.',LIMIT:'오늘 만들 수 있는 횟수(20장)를 다 썼어요. 내일 다시 해 주세요.',NOLOGIN:'로그인이 필요해요.',TOOBIG:'도면 이미지가 너무 커요.',NOIMAGE:'AI가 이미지를 만들지 못했어요. 요청을 바꿔 다시 시도해 주세요.',GEMINI:'Gemini에서 오류가 났어요.'};
 $('aigo').onclick=async function(){
   if(aiBusy)return;
@@ -5656,10 +5712,12 @@ $('aigo').onclick=async function(){
   var st=$('aist'),f=doc.floors[vFloor];
   try{
     st.textContent='도면 준비 중…';
-    var image=await aiPlanPng(),shot='';
-    if(aiMode==='3d'){st.textContent='3D 기준 그림 만드는 중…';shot=await aiShotPng()}
+    var image,shot='';
+    if(aiSketch){image=aiSketch}
+    else{image=await aiPlanPng();
+      if(aiMode==='3d'){st.textContent='3D 기준 그림 만드는 중…';shot=await aiShotPng()}}
     st.textContent='AI가 그리는 중… (20~60초)';
-    var r=await Cloud.fn('plan-render',{mode:aiMode,image:image,shot:shot,name:f.name,w:f.w,h:f.h,extra:$('aiextra').value.trim()});
+    var r=await Cloud.fn('plan-render',{mode:aiMode,image:image,shot:shot,name:f.name,w:aiSketch?0:f.w,h:aiSketch?0:f.h,sketch:!!aiSketch,extra:$('aiextra').value.trim(),refs:aiRefs.slice()});
     var bin=atob(r.image),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     aiBlob=new Blob([u],{type:r.mime||'image/png'});
     var url=URL.createObjectURL(aiBlob);

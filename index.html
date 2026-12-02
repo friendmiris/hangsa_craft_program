@@ -33,16 +33,21 @@ h2{font-size:19px;font-weight:900;text-align:left;margin:30px 0 4px}
 .it .bt a{background:linear-gradient(135deg,#6d4aff,#b44bff);color:#fff;border:none}
 .it .bt button:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d}
 .empty{color:#6e6c85;text-align:left;font-size:14px;padding:10px 0}
+
 </style></head>
-<body><div class="w"><span class="tag">✨ 설치 없이 · 브라우저에서 바로</span><h1>행사 도구함</h1><p class="l">리플렛·명함 인쇄 파일부터 행사장 도면까지, 한 곳에서 만들어요.</p>
+<body><div class="w"><span class="tag">✨ 설치 없이 · 브라우저에서 바로</span><h1>행사 도구함</h1><p class="l">리플렛·책자·명함 인쇄와 원단 재단 계산까지, 한 곳에서 만들어요.</p>
 <div class="acc" id="acc"></div>
-<a class="menu" href="booklet.html"><div class="i">📖</div><div><b>2단 · 3단 리플렛</b><span>접지용 인쇄 PDF 만들기</span></div></a>
+<a class="menu" href="booklet.html?mode=leaflet2"><div class="i">📃</div><div><b>2단 · 3단 리플렛</b><span>A4 양면 접지 PDF · 낱장 리플렛</span></div></a>
+ <a class="menu" href="booklet.html?mode=book"><div class="i">📖</div><div><b>2단 책자 · 책처럼 넘기기</b><span>표지부터 마지막 장까지 · A4 양면 인쇄용 PDF</span></div></a>
 <a class="menu" href="namecard.html"><div class="i">🪪</div><div><b>명함 양면 인쇄</b><span>A4 한 장에 가득 · PDF · 한글</span></div></a>
 <a class="menu" href="floorplan.html"><div class="i">🗺️</div><div><b>행사장 도면 메이커</b><span>방·부스·무대를 놓고 크기를 숫자로 맞추기</span></div></a>
 <div id="mine" style="display:none">
   <h2>📁 내가 저장한 자료</h2><div class="sub">눌러서 열어 고치거나 삭제할 수 있어요. 어느 기기에서든 같은 아이디로 보여요.</div>
   <div class="f" id="flt"></div><div class="items" id="items"></div>
-</div></div>
+</div>
+<a class="menu" href="unit-converter.html"><div class="i">📐</div><div><b>cm ↔ px 자동 변환 계산기</b><span>가로·세로 입력만 하면 즉시 변환</span></div></a>
+<a class="menu" href="fabric-calculator.html"><div class="i">🧵</div><div><b>원단 재단 · 마 수 계산기</b><span>커튼 크기와 수량 → 필요한 마 수·재단 배치</span></div></a>
+</div>
 <script>/* ===== 클라우드 저장 (Supabase RPC, ID/비밀번호 로그인) ===== */
 var Cloud=(function(){
   var URL_='https://lfipctmzfjakhymumvhe.supabase.co',KEY_='sb_publishable_9wgvLTsnAqaa-HzRMAwJ1g_sm_iZeJO';
@@ -114,7 +119,7 @@ var Cloud=(function(){
 })();
 </script>
 <script>
-var KIND={leaflet3:{n:'3단 리플렛',p:'booklet.html',e:'📖'},leaflet2:{n:'2단 리플렛',p:'booklet.html',e:'📖'},card:{n:'명함',p:'namecard.html',e:'🪪'},floorplan:{n:'도면',p:'floorplan.html',e:'🗺️'}};
+var KIND={book:{n:'2단 책자',p:'booklet.html',e:'📖'},leaflet3:{n:'3단 리플렛',p:'booklet.html',e:'📖'},leaflet2:{n:'2단 리플렛',p:'booklet.html',e:'📖'},card:{n:'명함',p:'namecard.html',e:'🪪'},floorplan:{n:'도면',p:'floorplan.html',e:'🗺️'}};
 var $=function(i){return document.getElementById(i)},filter='all',ALL=[];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function acc(){
@@ -123,15 +128,15 @@ function acc(){
   else{a.innerHTML='로그인하면 저장한 자료를 어디서든 볼 수 있어요 <button id="li">👤 로그인 / 가입</button>';$('li').onclick=async function(){if(await Cloud.ask(true)){acc();load()}}}
 }
 function render(){
-  var f=$('flt');var tabs=[['all','전체'],['leaflet','리플렛'],['card','명함'],['floorplan','도면']];
+  var f=$('flt');var tabs=[['all','전체'],['leaflet','리플렛·책자'],['card','명함'],['floorplan','도면']];
   f.innerHTML='';tabs.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=filter===t[0]?'on':'';b.onclick=function(){filter=t[0];render()};f.appendChild(b)});
-  var L=ALL.filter(function(x){return KIND[x.kind]&&(filter==='all'||(filter==='leaflet'?x.kind.indexOf('leaflet')===0:x.kind===filter))});
+  var L=ALL.filter(function(x){return KIND[x.kind]&&(filter==='all'||(filter==='leaflet'?(x.kind.indexOf('leaflet')===0||x.kind==='book'):x.kind===filter))});
   var box=$('items');box.innerHTML='';
   if(!L.length){box.innerHTML='<div class="empty">저장된 자료가 없어요. 각 도구에서 만든 뒤 저장해 보세요.</div>';return}
   L.forEach(function(x){
     var k=KIND[x.kind],d=document.createElement('div');d.className='it';
     var dt=new Date(x.updated_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-    d.innerHTML='<div class="th">'+(x.thumb?'<img alt="" src="'+x.thumb+'">':k.e)+'</div><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+k.n+' · '+dt+'</small><div class="bt"><a href="'+k.p+'?open='+encodeURIComponent(x.id)+'">열기·수정</a><button>삭제</button></div>';
+    d.innerHTML='<div class="th">'+(x.thumb?'<img alt="" src="'+x.thumb+'">':k.e)+'</div><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+k.n+' · '+dt+'</small><div class="bt"><a href="'+k.p+(k.p.indexOf('?')>=0?'&':'?')+'open='+encodeURIComponent(x.id)+'">열기·수정</a><button>삭제</button></div>';
     d.querySelector('button').onclick=async function(){
       if(!confirm('「'+(x.name||'이 자료')+'」을(를) 삭제할까요? 되돌릴 수 없어요.'))return;
       try{await Cloud.del(x.id);load()}catch(e){alert('삭제하지 못했어요: '+(e&&e.message||e))}
@@ -148,4 +153,5 @@ async function load(){
   }catch(e){$('items').innerHTML='<div class="empty">불러오지 못했어요: '+esc(e&&e.message||e)+'</div>'}
 }
 acc();load();
-</script></body></html>
+</script>
+</body></html>
